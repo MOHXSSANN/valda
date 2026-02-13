@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Will you be my Valentine? 💕</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh; /* Dynamic viewport height for mobile */
+      background: linear-gradient(135deg, #ffb6c1 0%, #ffc0cb 25%, #ffd1dc 50%, #ffe4e9 75%, #fff0f5 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      /* Prevent zoom on double tap */
+      touch-action: manipulation;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .container {
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      padding: 0 10px;
+    }
+
+    .gif-area {
+      margin-bottom: 24px;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gif-area img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.3);
+      width: auto;
+      height: auto;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      transform: translateY(var(--shift-up, 0px));
+      transition: transform 0.25s ease;
+    }
+
+    .main-content .gif-area,
+    .main-content h1 {
+      pointer-events: auto;
+    }
+
+    h1 {
+      color: #c71585;
+      font-size: clamp(1.4rem, 5vw, 1.8rem);
+      margin-bottom: 28px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.08);
+      padding: 0 10px;
+      line-height: 1.3;
+    }
+
+    .buttons-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      overflow: visible;
+      flex-wrap: wrap;
+      padding: 0 10px;
+    }
+
+    .btn-yes {
+      position: relative;
+      z-index: 5;
+    }
+
+
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 4vw, 1.2rem);
+      padding: clamp(12px, 3vw, 14px) clamp(24px, 6vw, 28px);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+      min-height: 44px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-yes {
+      background: linear-gradient(145deg, #ff69b4, #ff1493);
+      color: white;
+      --scale: 1;
+      transform: scale(var(--scale));
+      transform-origin: center center;
+      transition: transform 0.25s ease, position 0.25s ease;
+    }
+
+    .btn-yes.full-screen {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important; /* Dynamic viewport height for mobile */
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      max-height: 100dvh !important;
+      transform: none !important;
+      transform-origin: center center;
+      z-index: 100;
+      border-radius: 0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.5rem, 10vw, 4rem);
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+    }
+
+    .btn-yes:hover:not(.full-screen) {
+      background: linear-gradient(145deg, #ff1493, #c71585);
+      transform: scale(calc(var(--scale) * 1.05));
+    }
+
+    .btn-no {
+      background: linear-gradient(145deg, #dda0dd, #ba55d3);
+      color: white;
+      white-space: nowrap;
+      z-index: 10;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .btn-no.moved {
+      position: fixed;
+    }
+
+    .btn-no.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .btn-no:hover {
+      background: linear-gradient(145deg, #ba55d3, #9932cc);
+      transform: scale(1.05);
+    }
+
+    .hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      opacity: 0.4;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.4; }
+      90% { opacity: 0.4; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Yes page - full new screen */
+    .yes-page {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .yes-page.show {
+      display: flex;
+    }
+
+    .yes-page .big-text {
+      font-size: clamp(2.5rem, 12vw, 8rem);
+      font-weight: 700;
+      color: #c71585;
+      text-shadow: 0 4px 20px rgba(199, 21, 133, 0.4);
+      margin-bottom: 24px;
+      animation: bounce 0.6s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0 20px;
+      line-height: 1.2;
+    }
+
+    .yes-page .gif-area img {
+      max-height: clamp(180px, 40vh, 240px);
+      max-width: 90vw;
+    }
+
+    /* Mobile-specific styles */
+    @media (max-width: 768px) {
+      body {
+        padding: 15px 10px;
+      }
+
+      .container {
+        padding: 0 5px;
+      }
+
+      .gif-area {
+        margin-bottom: 20px;
+        min-height: 150px;
+      }
+
+      .gif-area img {
+        max-height: 180px;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+      }
+
+      .buttons-wrap {
+        gap: 10px;
+        min-height: 50px;
+      }
+
+      .btn {
+        min-width: 100px;
+      }
+
+      .yes-page {
+        padding: 20px 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px 5px;
+      }
+
+      .gif-area {
+        min-height: 120px;
+        margin-bottom: 16px;
+      }
+
+      .gif-area img {
+        max-height: 150px;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+        margin-bottom: 16px;
+      }
+
+      .buttons-wrap {
+        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 200px;
+        margin: 0 auto;
+      }
+
+      .btn-no.moved {
+        width: auto;
+        max-width: none;
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="container" id="mainScreen">
+    <div class="main-content">
+      <div class="gif-area">
+        <img id="mainGif" src="https://media.giphy.com/media/65nrBMA6LdOyQ/giphy.gif" alt="charlie brown valentine">
+      </div>
+      <h1>Will you be my Valentine?</h1>
+    </div>
+    <div class="buttons-wrap" id="buttonsWrap">
+      <button class="btn btn-yes" id="yesBtn" style="--scale: 1">Yes!</button>
+      <button class="btn btn-no" id="noBtn">No</button>
+    </div>
+  </div>
+
+
+  <div class="container yes-page" id="yesPage">
+    <p class="big-text">SHANK!</p>
+    <div class="gif-area">
+      <img id="yesGif" src="https://media.giphy.com/media/QPofgt3S6EQb2FS9gP/giphy.gif" alt="bears kissing">
+    </div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const mainGif = document.getElementById('mainGif');
+    const mainScreen = document.getElementById('mainScreen');
+    const yesPage = document.getElementById('yesPage');
+    const buttonsWrap = document.getElementById('buttonsWrap');
+
+    const noMessages = [
+      'neen!',
+      'neeeeen',
+      'neeeeeen',
+      'whadda',
+      'mean bean',
+      'you lo love flickens',
+      'soos be nice',
+      'do you even love me?',
+      'hm.',
+      'cruel bean'
+      
+    ];
+
+    const NO_CLICKS_FOR_FULL_SCREEN = 25;
+    let noClickCount = 0;
+    let yesScale = 1;
+    const GAP = 16;
+    let yesBaseWidth = 0;
+    let yesBaseHeight = 0;
+    let lastNoPosition = null;
+
+    const yesGif = 'https://media.giphy.com/media/QPofgt3S6EQb2FS9gP/giphy.gif';
+
+    const gifArea = document.querySelector('.main-content .gif-area');
+    const heading = document.querySelector('.main-content h1');
+
+    function rectsOverlap(a, b, padding) {
+      const p = padding || 0;
+      return !(a.right + p < b.left - p || a.left - p > b.right + p ||
+               a.bottom + p < b.top - p || a.top - p > b.bottom + p);
+    }
+
+    function getRandomNoPosition() {
+      const noRect = noBtn.getBoundingClientRect();
+      const w = noRect.width;
+      const h = noRect.height;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobile = vw < 768;
+      
+      // Much smaller padding on mobile, especially when Yes button is large
+      const spaceRatio = (vw * vh) / (yesScale * yesBaseWidth * yesScale * yesBaseHeight || 1);
+      const pad = isMobile ? Math.max(5, GAP * (0.3 + spaceRatio * 0.2)) : GAP * 2;
+      
+      const gifRect = gifArea.getBoundingClientRect();
+      const headRect = heading.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+      
+      // Make avoid zones smaller when space is tight
+      const avoid = [
+        { left: gifRect.left - pad, top: gifRect.top - pad, right: gifRect.right + pad, bottom: gifRect.bottom + pad },
+        { left: headRect.left - pad, top: headRect.top - pad, right: headRect.right + pad, bottom: headRect.bottom + pad },
+        // Only avoid Yes button if it's not too large (to leave some space)
+        ...(yesScale < 5 ? [{ left: yesRect.left - pad, top: yesRect.top - pad, right: yesRect.right + pad, bottom: yesRect.bottom + pad }] : [])
+      ];
+
+      const minMargin = isMobile ? 5 : 10;
+      const maxTries = isMobile ? 200 : 100;
+      
+      // Helper to check if position is valid and different from last
+      const isValidPosition = (left, top) => {
+        const no = { left, top, right: left + w, bottom: top + h };
+        const hitsAvoid = avoid.some(r => rectsOverlap(no, r));
+        const isSameAsLast = lastNoPosition && 
+          Math.abs(left - lastNoPosition.left) < 10 && 
+          Math.abs(top - lastNoPosition.top) < 10;
+        return !hitsAvoid && !isSameAsLast;
+      };
+      
+      // Try random positions first
+      for (let tryCount = 0; tryCount < maxTries; tryCount++) {
+        const left = Math.random() * Math.max(0, vw - w - minMargin * 2) + minMargin;
+        const top = Math.random() * Math.max(0, vh - h - minMargin * 2) + minMargin;
+        if (isValidPosition(left, top)) {
+          lastNoPosition = { left, top };
+          return { left, top };
+        }
+      }
+      
+      // If random fails, try systematic positions with randomness
+      const corners = [
+        { left: minMargin, top: minMargin },
+        { left: vw - w - minMargin, top: minMargin },
+        { left: minMargin, top: vh - h - minMargin },
+        { left: vw - w - minMargin, top: vh - h - minMargin }
+      ];
+      
+      // Shuffle and try corners with small random offsets
+      const shuffledCorners = corners.sort(() => Math.random() - 0.5);
+      for (const corner of shuffledCorners) {
+        // Add random offset to avoid always hitting exact same spot
+        const offsetX = (Math.random() - 0.5) * Math.min(50, vw * 0.2);
+        const offsetY = (Math.random() - 0.5) * Math.min(50, vh * 0.2);
+        const left = Math.max(minMargin, Math.min(corner.left + offsetX, vw - w - minMargin));
+        const top = Math.max(minMargin, Math.min(corner.top + offsetY, vh - h - minMargin));
+        if (isValidPosition(left, top)) {
+          lastNoPosition = { left, top };
+          return { left, top };
+        }
+      }
+      
+      // Try edges with varying positions
+      const edgePositions = [
+        { left: (vw - w) / 2 + (Math.random() - 0.5) * (vw - w) * 0.4, top: minMargin },
+        { left: (vw - w) / 2 + (Math.random() - 0.5) * (vw - w) * 0.4, top: vh - h - minMargin },
+        { left: minMargin, top: (vh - h) / 2 + (Math.random() - 0.5) * (vh - h) * 0.4 },
+        { left: vw - w - minMargin, top: (vh - h) / 2 + (Math.random() - 0.5) * (vh - h) * 0.4 }
+      ];
+      
+      for (const pos of edgePositions) {
+        const left = Math.max(minMargin, Math.min(pos.left, vw - w - minMargin));
+        const top = Math.max(minMargin, Math.min(pos.top, vh - h - minMargin));
+        if (isValidPosition(left, top)) {
+          lastNoPosition = { left, top };
+          return { left, top };
+        }
+      }
+      
+      // Last resort: random position anywhere, even if it overlaps slightly
+      for (let i = 0; i < 20; i++) {
+        const left = Math.random() * Math.max(0, vw - w - minMargin * 2) + minMargin;
+        const top = Math.random() * Math.max(0, vh - h - minMargin * 2) + minMargin;
+        // Only check if it's different from last position
+        if (!lastNoPosition || (Math.abs(left - lastNoPosition.left) > 20 || Math.abs(top - lastNoPosition.top) > 20)) {
+          lastNoPosition = { left, top };
+          return { left, top };
+        }
+      }
+      
+      // Ultimate fallback: random corner with offset
+      const fallbackCorner = corners[Math.floor(Math.random() * corners.length)];
+      const finalLeft = fallbackCorner.left + (Math.random() - 0.5) * 30;
+      const finalTop = fallbackCorner.top + (Math.random() - 0.5) * 30;
+      lastNoPosition = { 
+        left: Math.max(minMargin, Math.min(finalLeft, vw - w - minMargin)), 
+        top: Math.max(minMargin, Math.min(finalTop, vh - h - minMargin)) 
+      };
+      return lastNoPosition;
+    }
+
+    function moveNoToRandomSpot() {
+      if (!noBtn.classList.contains('moved')) {
+        noBtn.classList.add('moved');
+      }
+      const pos = getRandomNoPosition();
+      noBtn.style.left = pos.left + 'px';
+      noBtn.style.top = pos.top + 'px';
+    }
+
+
+    function getYesScaleForFullScreen() {
+      if (yesBaseWidth <= 0 || yesBaseHeight <= 0) return 15;
+      const scaleW = window.innerWidth / yesBaseWidth;
+      const scaleH = window.innerHeight / yesBaseHeight;
+      return Math.max(scaleW, scaleH, 1) + 0.5;
+    }
+
+    noBtn.addEventListener('click', () => {
+      noClickCount++;
+      const msgIndex = (noClickCount - 1) % noMessages.length;
+      noBtn.textContent = noMessages[msgIndex];
+
+      const targetScale = getYesScaleForFullScreen();
+      const progress = Math.min(noClickCount / NO_CLICKS_FOR_FULL_SCREEN, 1);
+      yesScale = 1 + (targetScale - 1) * progress;
+      yesBtn.style.setProperty('--scale', yesScale);
+
+      // After 25 clicks, make Yes button cover entire screen and hide No button
+      if (noClickCount >= NO_CLICKS_FOR_FULL_SCREEN) {
+        yesBtn.classList.add('full-screen');
+        noBtn.classList.add('hidden');
+      } else {
+        // Move gif and text up so Yes button doesn't overlap them
+        const shiftUp = (yesBaseHeight > 0 ? (yesBaseHeight * (yesScale - 1)) / 2 : 0) + GAP;
+        mainScreen.querySelector('.main-content').style.setProperty('--shift-up', `-${Math.max(0, shiftUp)}px`);
+      }
+
+      requestAnimationFrame(() => {
+        if (noClickCount < NO_CLICKS_FOR_FULL_SCREEN) {
+          moveNoToRandomSpot();
+        }
+      });
+
+    });
+
+    yesBtn.addEventListener('click', () => {
+      mainScreen.classList.add('hidden');
+      yesPage.classList.add('show');
+      document.getElementById('yesGif').src = yesGif + '?t=' + Date.now();
+    });
+
+    function initYesBaseSize() {
+      const s = yesBtn.style.getPropertyValue('--scale');
+      yesBtn.style.setProperty('--scale', '1');
+      const r = yesBtn.getBoundingClientRect();
+      yesBaseWidth = r.width;
+      yesBaseHeight = r.height;
+      yesBtn.style.setProperty('--scale', s || '1');
+    }
+
+    window.addEventListener('resize', () => {
+      moveNoToRandomSpot();
+      initYesBaseSize();
+    });
+    requestAnimationFrame(() => {
+      initYesBaseSize();
+    });
+
+    function createHeart() {
+      const hearts = document.getElementById('hearts');
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = ['💕', '💗', '💖', '💘', '❤️'][Math.floor(Math.random() * 5)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDuration = (3 + Math.random() * 4) + 's';
+      heart.style.animationDelay = Math.random() * 2 + 's';
+      hearts.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+
+    setInterval(createHeart, 800);
+  </script>
+</body>
+</html>
